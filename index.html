@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>B.U.É.K. 2027 – István</title>
+  <meta name="theme-color" content="#05040a" />
+  <meta property="og:title" content="B.U.É.K. 2027 – István" />
+  <meta property="og:description" content="Boldog, sikeres 2027-es új évet kíván István." />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2305040a'/%3E%3Cpath d='M32 8l3 19 19 3-19 3-3 19-3-19-19-3 19-3z' fill='%23f3cc73'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #05040a;
+      --bg-mid: #10091c;
+      --bg-horizon: #261124;
+      --gold-bright: #fff4d6;
+      --gold-main: #f3cc73;
+      --gold-deep: #c78d39;
+      --rose-gold: #e6b3a1;
+      --ivory: #f8f5ef;
+      --ivory-soft: rgba(248, 245, 239, 0.94);
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', Times, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-top);
+      color: var(--ivory);
+      font-family: var(--sans);
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      min-height: 100dvh;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-horizon) 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #fwCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .city-skyline {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: clamp(165px, 28vh, 300px);
+      z-index: 3;
+      pointer-events: none;
+      display: block;
+    }
+
+    .beacon-red {
+      animation: redBlink 2.6s ease-in-out infinite;
+    }
+    .beacon-red.delay {
+      animation-delay: 1.3s;
+    }
+
+    .win-flicker-a {
+      animation: winFlicker 5.4s ease-in-out infinite;
+    }
+    .win-flicker-b {
+      animation: winFlicker 7.2s ease-in-out infinite 2.1s;
+    }
+
+    @keyframes redBlink {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes winFlicker {
+      0%, 46%, 54%, 100% { opacity: 0.92; }
+      50% { opacity: 0.42; }
+    }
+
+    .audio-toggle {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 40;
+      width: 40px;
+      height: 40px;
+      border-radius: 2px;
+      border: 1px solid rgba(243, 204, 115, 0.34);
+      background: rgba(10, 7, 16, 0.55);
+      color: var(--gold-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .audio-toggle:hover {
+      background: rgba(243, 204, 115, 0.14);
+      border-color: rgba(255, 244, 214, 0.7);
+    }
+
+    .audio-toggle:active {
+      transform: scale(0.94);
+    }
+
+    .audio-toggle:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+
+    .audio-toggle svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .editorial-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding:
+        max(clamp(44px, 11vh, 118px), env(safe-area-inset-top))
+        max(clamp(20px, 6vw, 48px), env(safe-area-inset-right))
+        clamp(175px, 29vh, 310px)
+        max(clamp(20px, 6vw, 48px), env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .editorial-block {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      pointer-events: none;
+    }
+
+    .editorial-block::before {
+      content: "";
+      position: absolute;
+      inset: -44px -48px;
+      z-index: -1;
+      background: radial-gradient(ellipse at 42% 48%, rgba(5, 4, 10, 0.62) 0%, rgba(5, 4, 10, 0.24) 48%, rgba(5, 4, 10, 0) 76%);
+      pointer-events: none;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 0.45rem;
+    }
+
+    .eyebrow-rule {
+      width: clamp(24px, 6vw, 44px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold-main), rgba(243, 204, 115, 0.2));
+      flex-shrink: 0;
+    }
+
+    .eyebrow-text {
+      font-family: var(--sans);
+      font-size: clamp(0.68rem, 1.9vw, 0.78rem);
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold-main);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    .display-year {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(4.1rem, 16vw, 7.2rem);
+      line-height: 0.88;
+      letter-spacing: 0.03em;
+      margin-bottom: clamp(1rem, 3.2vh, 1.7rem);
+      background: linear-gradient(118deg, #f3cc73 0%, #fff7e2 38%, #e6b3a1 68%, #c78d39 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.65));
+    }
+
+    .quote-row {
+      display: flex;
+      align-items: stretch;
+      gap: clamp(14px, 3vw, 22px);
+      margin-bottom: clamp(1.35rem, 3.6vh, 2.1rem);
+    }
+
+    .accent-bar {
+      width: 3px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #fff4d6 0%, #f3cc73 50%, #c78d39 100%);
+      border-radius: 0;
+    }
+
+    .greeting-text {
+      font-family: var(--sans);
+      font-size: clamp(1rem, 2.65vw, 1.2rem);
+      font-weight: 300;
+      line-height: 1.66;
+      letter-spacing: 0.01em;
+      color: var(--ivory-soft);
+      max-width: 46ch;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88), 0 1px 4px rgba(0, 0, 0, 0.92);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .greeting-text.is-fading {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .next-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 40px;
+      padding: 8px 18px;
+      border-radius: 2px;
+      border: 1px solid rgba(243, 204, 115, 0.44);
+      background: rgba(8, 6, 14, 0.45);
+      color: var(--gold-bright);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.3;
+      text-align: left;
+      max-width: 100%;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .next-btn:hover {
+      background: rgba(243, 204, 115, 0.16);
+      border-color: var(--gold-bright);
+    }
+
+    .next-btn:active {
+      transform: scale(0.96);
+    }
+
+    .next-btn:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+
+    .next-icon {
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--gold-main);
+    }
+
+    .signature {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.85rem, 5.4vw, 2.55rem);
+      line-height: 1;
+      color: var(--gold-bright);
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    .signature-dash {
+      display: inline-block;
+      width: clamp(22px, 4vw, 34px);
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(243, 204, 115, 0.3), var(--gold-main));
+    }
+
+    @media (max-height: 680px) {
+      .editorial-stage {
+        padding-top: max(28px, env(safe-area-inset-top));
+      }
+      .display-year {
+        font-size: clamp(3.4rem, 13vw, 5.2rem);
+        margin-bottom: 0.85rem;
+      }
+      .city-skyline {
+        height: 24vh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .beacon-red,
+      .win-flicker-a,
+      .win-flicker-b {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fwCanvas" aria-hidden="true"></canvas>
+
+  <button id="audioToggle" class="audio-toggle" type="button" aria-label="Hang bekapcsolása" aria-pressed="false" title="Hang be/ki">
+    <svg id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="iconSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- Nyitott, keret nélküli gála-plakát üdvözlet -->
+  <main class="editorial-stage">
+    <section class="editorial-block" aria-label="Újévi köszöntő 2027 – István">
+      <div class="eyebrow-row">
+        <span class="eyebrow-rule" aria-hidden="true"></span>
+        <span class="eyebrow-text">B.U.É.K.</span>
+      </div>
+
+      <h1 class="display-year">2027</h1>
+
+      <div class="quote-row">
+        <span class="accent-bar" aria-hidden="true"></span>
+        <p id="greetingText" class="greeting-text"></p>
+      </div>
+
+      <div class="footer-row">
+        <button id="nextBtn" class="next-btn" type="button" aria-label="Másik újévi üzenet megjelenítése">
+          <span class="next-icon" aria-hidden="true">↻</span>
+          <span id="nextBtnLabel">Nem tetszik? Íme egy jobb!</span>
+        </button>
+
+        <div class="signature" aria-label="Aláírás: István">
+          <span class="signature-dash" aria-hidden="true"></span>
+          <span>István</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Részletes, 3 rétegű város-sziluett a jobb és bal oldalon kiemelkedőbb házakkal -->
+  <svg class="city-skyline" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- 1. TÁVOLI RÉTEG (#1d152a): tornyok, lépcsős panel/irodaházak, óratorony -->
+    <g fill="#1d152a">
+      <path d="M0 280V135h58V96h48v39h36v52h62v-64h54v38h38v-28h56v68h58v-46h42v46h44v-30h52v30h40v-52h50v52h34v-36h44v36h46v-24h54v24h48v-42h52v42h44v-34h56v34h40v-58h54v36h48v-54h60v44h48v-40h54v40h46v-28h58v163H0Z" />
+      <!-- Távoli óratorony / harangtorony -->
+      <rect x="612" y="102" width="46" height="178" />
+      <polygon points="608,102 635,52 662,102" />
+      <rect x="633.5" y="34" width="3" height="20" />
+      <!-- Lépcsős magasház balról -->
+      <rect x="196" y="88" width="66" height="192" />
+      <rect x="208" y="68" width="42" height="22" />
+      <!-- Lépcsős magasház jobbról -->
+      <rect x="1156" y="84" width="70" height="196" />
+      <rect x="1170" y="64" width="42" height="22" />
+    </g>
+    <!-- Óratorony lágyan világító számlapja -->
+    <circle cx="635" cy="126" r="10.5" fill="#f3cc73" opacity="0.58" />
+    <circle cx="635" cy="126" r="8" fill="#fff4d6" opacity="0.45" />
+    <path d="M635 126v-5.2M635 126l3.8 2" stroke="#1d152a" stroke-width="1.3" stroke-linecap="round" />
+
+    <!-- 2. KÖZÉPSŐ RÉTEG (#130e1d): európai nyeregtetős házak, oromzatok, kémények, antennák -->
+    <g fill="#130e1d">
+      <!-- Bal oldali nyeregtetős sor -->
+      <path d="M0 280V168l42-34 42 34v112Z" />
+      <rect x="16" y="132" width="9" height="24" />
+      <path d="M78 280V148l38-30 38 30v132Z" />
+      <rect x="132" y="114" width="10" height="26" />
+      <path d="M148 280V160h64v120Z" />
+      <rect x="152" y="154" width="56" height="6" />
+      <path d="M210 280V136l48-34 48 34v144Z" />
+      <rect x="278" y="96" width="10" height="28" />
+      <!-- Közép-bal alacsonyabb épületek -->
+      <path d="M304 280V184l36-24 36 24v96Z" />
+      <path d="M372 280V176h74v104Z" />
+      <path d="M442 280V192l42-26 42 26v88Z" />
+      <rect x="522" y="182" width="62" height="98" />
+      <!-- Közép-jobb épületek -->
+      <path d="M684 280V188l38-24 38 24v92Z" />
+      <path d="M756 280V178h68v102Z" />
+      <path d="M820 280V190l44-26 44 26v90Z" />
+      <rect x="904" y="176" width="68" height="104" />
+      <!-- Jobb oldali nyeregtetős sor -->
+      <path d="M968 280V148l48-32 48 32v132Z" />
+      <rect x="984" y="112" width="10" height="28" />
+      <path d="M1060 280V164h62v116Z" />
+      <path d="M1118 280V134l46-32 46 32v146Z" />
+      <rect x="1182" y="98" width="10" height="26" />
+      <path d="M1206 280V152l42-30 42 30v128Z" />
+      <path d="M1288 280V142l52-36 52 36v138Z" />
+      <rect x="1352" y="102" width="11" height="28" />
+      <rect x="1386" y="156" width="54" height="124" />
+    </g>
+
+    <!-- Vékony tetőantennák apró, lassan villogó piros jelzőfénnyel -->
+    <g stroke="#2a2038" stroke-width="1.6">
+      <line x1="258" y1="102" x2="258" y2="54" />
+      <line x1="1164" y1="102" x2="1164" y2="50" />
+    </g>
+    <circle class="beacon-red" cx="258" cy="53" r="2.6" fill="#ff5a5f" />
+    <circle class="beacon-red delay" cx="1164" cy="49" r="2.6" fill="#ff5a5f" />
+
+    <!-- 3. ELŐTÉRI RÉTEG (#09060e): magas oldalsó házak, tetőél-fény, ablakfürtök -->
+    <g fill="#09060e">
+      <!-- Bal szélső magas keretező ház -->
+      <path d="M0 280V88h92v192Z" />
+      <rect x="18" y="64" width="16" height="24" />
+      <rect x="64" y="72" width="14" height="16" />
+      <!-- Bal második magas ház -->
+      <path d="M88 280V128l44-22 44 22v152Z" />
+      <!-- Középső alacsonyabb városi homlokzatok (hogy a tűzijáték középen ragyoghasson) -->
+      <path d="M174 280V208h82v72Z" />
+      <path d="M254 280V196l46-18 46 18v84Z" />
+      <path d="M344 280V214h104v66Z" />
+      <path d="M446 280V202h92v78Z" />
+      <path d="M536 280V218h118v62Z" />
+      <path d="M652 280V206h106v74Z" />
+      <path d="M756 280V216h110v64Z" />
+      <path d="M864 280V198l52-18 52 18v82Z" />
+      <path d="M966 280V208h96v72Z" />
+      <path d="M1060 280V192h84v88Z" />
+      <!-- Jobb második magas ház -->
+      <path d="M1142 280V122l48-24 48 24v158Z" />
+      <!-- Jobb szélső magas keretező ház -->
+      <path d="M1236 280V94h104v186Z" />
+      <rect x="1256" y="72" width="16" height="22" />
+      <path d="M1338 280V76h102v204Z" />
+    </g>
+
+    <!-- Finom meleg tetőél-visszaverődés (rim highlight) a tűzijátékok fényére -->
+    <g stroke="#f3cc73" stroke-width="1.2" stroke-opacity="0.34">
+      <line x1="0" y1="88" x2="92" y2="88" />
+      <line x1="88" y1="128" x2="132" y2="106" />
+      <line x1="132" y1="106" x2="176" y2="128" />
+      <line x1="254" y1="196" x2="300" y2="178" />
+      <line x1="300" y1="178" x2="346" y2="196" />
+      <line x1="864" y1="198" x2="916" y2="180" />
+      <line x1="916" y1="180" x2="968" y2="198" />
+      <line x1="1142" y1="122" x2="1190" y2="98" />
+      <line x1="1190" y1="98" x2="1238" y2="122" />
+      <line x1="1236" y1="94" x2="1338" y2="94" />
+      <line x1="1338" y1="76" x2="1440" y2="76" />
+    </g>
+
+    <!-- Előtéri ablakfürtök: meleg borostyán, lágy arany, barack és néhol halványfehér -->
+    <g>
+      <!-- Bal szélső magas ház -->
+      <rect x="16" y="108" width="11" height="14" fill="#f3cc73" opacity="0.85" />
+      <rect x="38" y="108" width="11" height="14" fill="#e6b3a1" opacity="0.62" />
+      <rect x="60" y="108" width="11" height="14" fill="#f3cc73" opacity="0.9" class="win-flicker-a" />
+      <rect x="16" y="136" width="11" height="14" fill="#fff4d6" opacity="0.7" />
+      <rect x="38" y="136" width="11" height="14" fill="#f3cc73" opacity="0.88" />
+      <rect x="60" y="164" width="11" height="14" fill="#d99a4e" opacity="0.82" />
+      <rect x="16" y="192" width="11" height="14" fill="#f3cc73" opacity="0.76" />
+      <rect x="38" y="192" width="11" height="14" fill="#e6b3a1" opacity="0.72" />
+      <rect x="60" y="220" width="11" height="14" fill="#f3cc73" opacity="0.9" />
+      <rect x="16" y="220" width="11" height="14" fill="#fff4d6" opacity="0.55" />
+
+      <!-- Bal második magas ház -->
+      <rect x="108" y="144" width="10" height="13" fill="#f3cc73" opacity="0.84" />
+      <rect x="130" y="144" width="10" height="13" fill="#e6b3a1" opacity="0.68" />
+      <rect x="150" y="144" width="10" height="13" fill="#f3cc73" opacity="0.78" class="win-flicker-b" />
+      <rect x="108" y="172" width="10" height="13" fill="#fff4d6" opacity="0.65" />
+      <rect x="150" y="172" width="10" height="13" fill="#d99a4e" opacity="0.8" />
+      <rect x="130" y="200" width="10" height="13" fill="#f3cc73" opacity="0.92" />
+      <rect x="108" y="228" width="10" height="13" fill="#f3cc73" opacity="0.64" />
+      <rect x="150" y="228" width="10" height="13" fill="#e6b3a1" opacity="0.74" />
+
+      <!-- Középső alacsony házsor ablakai -->
+      <rect x="196" y="224" width="9" height="11" fill="#f3cc73" opacity="0.78" />
+      <rect x="218" y="224" width="9" height="11" fill="#e6b3a1" opacity="0.62" />
+      <rect x="276" y="212" width="9" height="11" fill="#f3cc73" opacity="0.86" />
+      <rect x="298" y="212" width="9" height="11" fill="#fff4d6" opacity="0.6" />
+      <rect x="318" y="212" width="9" height="11" fill="#d99a4e" opacity="0.74" />
+      <rect x="276" y="236" width="9" height="11" fill="#f3cc73" opacity="0.72" />
+      <rect x="366" y="230" width="9" height="11" fill="#f3cc73" opacity="0.8" class="win-flicker-a" />
+      <rect x="390" y="230" width="9" height="11" fill="#e6b3a1" opacity="0.66" />
+      <rect x="468" y="220" width="9" height="11" fill="#f3cc73" opacity="0.82" />
+      <rect x="492" y="220" width="9" height="11" fill="#fff4d6" opacity="0.58" />
+      <rect x="564" y="234" width="9" height="11" fill="#d99a4e" opacity="0.76" />
+      <rect x="590" y="234" width="9" height="11" fill="#f3cc73" opacity="0.84" />
+      <rect x="678" y="224" width="9" height="11" fill="#e6b3a1" opacity="0.68" />
+      <rect x="702" y="224" width="9" height="11" fill="#f3cc73" opacity="0.88" />
+      <rect x="782" y="234" width="9" height="11" fill="#f3cc73" opacity="0.74" class="win-flicker-b" />
+      <rect x="812" y="234" width="9" height="11" fill="#fff4d6" opacity="0.6" />
+      <rect x="888" y="216" width="9" height="11" fill="#f3cc73" opacity="0.85" />
+      <rect x="914" y="216" width="9" height="11" fill="#d99a4e" opacity="0.78" />
+      <rect x="938" y="216" width="9" height="11" fill="#e6b3a1" opacity="0.62" />
+      <rect x="992" y="228" width="9" height="11" fill="#f3cc73" opacity="0.8" />
+      <rect x="1084" y="212" width="9" height="11" fill="#f3cc73" opacity="0.86" />
+      <rect x="1108" y="212" width="9" height="11" fill="#fff4d6" opacity="0.64" />
+
+      <!-- Jobb második magas ház -->
+      <rect x="1162" y="138" width="10" height="13" fill="#f3cc73" opacity="0.88" />
+      <rect x="1186" y="138" width="10" height="13" fill="#e6b3a1" opacity="0.68" />
+      <rect x="1208" y="138" width="10" height="13" fill="#fff4d6" opacity="0.66" class="win-flicker-a" />
+      <rect x="1162" y="168" width="10" height="13" fill="#d99a4e" opacity="0.78" />
+      <rect x="1208" y="168" width="10" height="13" fill="#f3cc73" opacity="0.86" />
+      <rect x="1186" y="198" width="10" height="13" fill="#f3cc73" opacity="0.92" />
+      <rect x="1162" y="228" width="10" height="13" fill="#e6b3a1" opacity="0.7" />
+      <rect x="1208" y="228" width="10" height="13" fill="#f3cc73" opacity="0.8" />
+
+      <!-- Jobb szélső magas ház -->
+      <rect x="1256" y="116" width="11" height="14" fill="#f3cc73" opacity="0.84" />
+      <rect x="1280" y="116" width="11" height="14" fill="#fff4d6" opacity="0.65" />
+      <rect x="1304" y="116" width="11" height="14" fill="#d99a4e" opacity="0.82" />
+      <rect x="1256" y="146" width="11" height="14" fill="#e6b3a1" opacity="0.72" />
+      <rect x="1304" y="146" width="11" height="14" fill="#f3cc73" opacity="0.88" class="win-flicker-b" />
+      <rect x="1280" y="176" width="11" height="14" fill="#f3cc73" opacity="0.9" />
+      <rect x="1256" y="206" width="11" height="14" fill="#f3cc73" opacity="0.76" />
+      <rect x="1304" y="236" width="11" height="14" fill="#e6b3a1" opacity="0.68" />
+
+      <rect x="1358" y="96" width="12" height="15" fill="#f3cc73" opacity="0.86" />
+      <rect x="1384" y="96" width="12" height="15" fill="#e6b3a1" opacity="0.66" />
+      <rect x="1410" y="96" width="12" height="15" fill="#fff4d6" opacity="0.68" />
+      <rect x="1358" y="128" width="12" height="15" fill="#d99a4e" opacity="0.82" />
+      <rect x="1410" y="158" width="12" height="15" fill="#f3cc73" opacity="0.88" />
+      <rect x="1384" y="188" width="12" height="15" fill="#f3cc73" opacity="0.84" class="win-flicker-a" />
+      <rect x="1358" y="218" width="12" height="15" fill="#fff4d6" opacity="0.62" />
+      <rect x="1410" y="218" width="12" height="15" fill="#f3cc73" opacity="0.9" />
+    </g>
+
+    <!-- Apró utcai lámpafény pöttyök a talajszinten -->
+    <g fill="#f3cc73" opacity="0.58">
+      <circle cx="190" cy="272" r="2.6" />
+      <circle cx="332" cy="272" r="2.4" />
+      <circle cx="482" cy="272" r="2.6" />
+      <circle cx="628" cy="272" r="2.4" />
+      <circle cx="774" cy="272" r="2.6" />
+      <circle cx="924" cy="272" r="2.4" />
+      <circle cx="1072" cy="272" r="2.6" />
+      <circle cx="1222" cy="272" r="2.4" />
+    </g>
+  </svg>
+
+  <script>
+    (() => {
+      // =====================================================================
+      // 1. 14 egyedi, szellemes BUÉK jókívánság + vicces gomb-feliratok
+      // =====================================================================
+      const wishes = [
+        "Sok szerencsét, egészséget és olyan évet kívánok, amiben a lencsefőzelék tényleg pénzt hoz, nem csak hasfájást.",
+        "Húzzuk meg azt a malacfarkat rendesen! Kívánok bőséget, jókedvet és sok-sok meglepetés-okos döntést az új évre.",
+        "Kívánom, hogy az újévi fogadalmaid legalább februárig kitartsanak — a kávé és a jó nevetések pedig egész évben!",
+        "Legyen az edzőterembérleted többet használva, mint ahány kifogásod lesz az évben. Boldog, energikus új évet!",
+        "Január 1-jére nulla fejfájást, az év maradék 364 napjára pedig rengeteg jó hírt és valóra váltott tervet kívánok.",
+        "Maradjon meg mindaz, ami tavaly szép volt, és jöjjön mellé dupla adag szerencse, jó társaság és nyugalom.",
+        "Ahogy a tűzijáték beragyogja az eget, úgy ragyogjon fel előtted az új év minden szép pillanata — kevesebb dráma, több pezsgő!",
+        "Kívánok bőséget, derűt, jókedvű barátokat és olyan napokat, amiket nem csak túlélni, hanem megélni is jó.",
+        "Legyen a következő 365 napod könnyed, mégis tartalmas: jusson idő a munkára, az álmokra és a jól megérdemelt pihenésre.",
+        "Minden új év egy tiszta lap: kívánom, hogy az idei oldalakra szép utazások, jó kávék és sok mosoly kerüljenek.",
+        "Bátor ötleteket, jó humorú reggeleket és szép sikereket kívánok az év minden egyes napján!",
+        "A nehezebb pillanatok szálljanak el gyorsan, mint a pezsgőbuborékok — a jó emlékek viszont maradjanak meg sokáig!",
+        "Egészséget, bőséget és sok nevetést kívánok 2027-re. Legyen ez az eddigi legjobb, leglazább és legsikeresebb éved!",
+        "Tiszta szívből kívánok eredményes, vidám és harmonikus új évet — és még egy kanál lencsét, biztos ami biztos!"
+      ];
+
+      const buttonLabels = [
+        "Nem tetszik a kívánság? Íme még egy!",
+        "Gyenge volt? Jön a jobb!",
+        "Sablonos volt? Pörgessünk újat!",
+        "Oké, ez nekem se jött be. Következő!",
+        "A lencse szerint a következő jobb lesz!",
+        "Nem ezt rendelted? Kérj másikat!",
+        "Kérek még egy esélyt!",
+        "Ez még csak bemelegítés volt!"
+      ];
+
+      let deck = [];
+      let deckPos = 0;
+      let lastIdx = -1;
+      let lastBtnIdx = -1;
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function refillDeck() {
+        deck = shuffle(Array.from({ length: wishes.length }, (_, i) => i));
+        if (lastIdx !== -1 && deck[0] === lastIdx && deck.length > 1) {
+          const swap = 1 + Math.floor(Math.random() * (deck.length - 1));
+          [deck[0], deck[swap]] = [deck[swap], deck[0]];
+        }
+        deckPos = 0;
+      }
+
+      function nextWish() {
+        if (deckPos >= deck.length) refillDeck();
+        const idx = deck[deckPos++];
+        lastIdx = idx;
+        return wishes[idx];
+      }
+
+      function nextButtonLabel() {
+        let idx = Math.floor(Math.random() * buttonLabels.length);
+        if (idx === lastBtnIdx) {
+          idx = (idx + 1) % buttonLabels.length;
+        }
+        lastBtnIdx = idx;
+        return buttonLabels[idx];
+      }
+
+      const greetingEl = document.getElementById('greetingText');
+      const nextBtn = document.getElementById('nextBtn');
+      const nextBtnLabel = document.getElementById('nextBtnLabel');
+
+      function showWish(immediate = false) {
+        const text = nextWish();
+        if (immediate) {
+          greetingEl.textContent = text;
+          return;
+        }
+        greetingEl.classList.add('is-fading');
+        setTimeout(() => {
+          greetingEl.textContent = text;
+          greetingEl.classList.remove('is-fading');
+        }, 230);
+      }
+
+      refillDeck();
+      showWish(true);
+
+      let audioCtx = null;
+      let masterGain = null;
+      let noiseBuffer = null;
+      let isMuted = true;
+      let waltzTimer = null;
+      let sfxTimeouts = [];
+
+      function scheduleTimeout(fn, delay) {
+        const id = setTimeout(() => {
+          sfxTimeouts = sfxTimeouts.filter((t) => t !== id);
+          if (!isMuted) fn();
+        }, delay);
+        sfxTimeouts.push(id);
+      }
+
+      function clearScheduledAudio() {
+        sfxTimeouts.forEach((id) => clearTimeout(id));
+        sfxTimeouts = [];
+        if (waltzTimer) {
+          clearTimeout(waltzTimer);
+          waltzTimer = null;
+        }
+      }
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.72;
+            masterGain.connect(audioCtx.destination);
+
+            // Közös fehér zaj puffer pezsgéshez és tűzijátékhoz
+            const length = Math.floor(audioCtx.sampleRate * 1.4);
+            noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch {
+        }
+      }
+
+      function playBellToll(freq = 220, volume = 0.08) {
+        if (!audioCtx || isMuted || !masterGain) return;
+        const now = audioCtx.currentTime;
+        const partials = [
+          { ratio: 0.5, gain: 0.35, dur: 2.8 },
+          { ratio: 1.0, gain: 1.0, dur: 2.4 },
+          { ratio: 1.2, gain: 0.55, dur: 1.8 },
+          { ratio: 2.0, gain: 0.4, dur: 1.5 },
+          { ratio: 2.75, gain: 0.22, dur: 1.1 }
+        ];
+        partials.forEach((p) => {
+          try {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq * p.ratio, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(volume * p.gain, now + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + p.dur + 0.05);
+          } catch {
+          }
+        });
+      }
+
+      function playChampagnePop(volume = 0.14) {
+        if (!audioCtx || isMuted || !masterGain || !noiseBuffer) return;
+        const now = audioCtx.currentTime;
+        try {
+          const pop = audioCtx.createOscillator();
+          const popGain = audioCtx.createGain();
+          pop.type = 'sine';
+          pop.frequency.setValueAtTime(240, now);
+          pop.frequency.exponentialRampToValueAtTime(68, now + 0.08);
+          pop.frequency.exponentialRampToValueAtTime(420, now + 0.12);
+          popGain.gain.setValueAtTime(0.0001, now);
+          popGain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+          popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          pop.connect(popGain);
+          popGain.connect(masterGain);
+          pop.start(now);
+          pop.stop(now + 0.18);
+
+          // Pezsgés (high-pass szűrt zaj)
+          const fizz = audioCtx.createBufferSource();
+          fizz.buffer = noiseBuffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(5200, now + 0.08);
+          filter.Q.value = 0.9;
+          const fizzGain = audioCtx.createGain();
+          fizzGain.gain.setValueAtTime(0.0001, now + 0.06);
+          fizzGain.gain.exponentialRampToValueAtTime(volume * 0.28, now + 0.16);
+          fizzGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+          fizz.connect(filter);
+          filter.connect(fizzGain);
+          fizzGain.connect(masterGain);
+          fizz.start(now + 0.06);
+          fizz.stop(now + 1.2);
+        } catch {
+          // Hiba esetén kihagyjuk
+        }
+      }
+
+      // Rakéta fütty (csak néha, hogy ne legyen zavaró)
+      function playWhistle() {
+        if (!audioCtx || isMuted || !masterGain) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const startFreq = 720 + Math.random() * 220;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(startFreq * 2.1, now + 0.42);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.018, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        } catch {
+          // Hiba esetén kihagyjuk
+        }
+      }
+
+      // Élethűbb tűzijáték robbanás (mély puffanás + apró pattogó szikrák)
+      function playFireworkBoom(volume = 0.06) {
+        if (!audioCtx || isMuted || !masterGain || !noiseBuffer) return;
+        const now = audioCtx.currentTime;
+        try {
+          // Mély puffanás
+          const boom = audioCtx.createBufferSource();
+          boom.buffer = noiseBuffer;
+          const lp = audioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(420 + Math.random() * 140, now);
+          lp.frequency.exponentialRampToValueAtTime(90, now + 0.34);
+          const bg = audioCtx.createGain();
+          bg.gain.setValueAtTime(0.0001, now);
+          bg.gain.exponentialRampToValueAtTime(volume, now + 0.018);
+          bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          boom.connect(lp);
+          lp.connect(bg);
+          bg.connect(masterGain);
+          boom.start(now);
+          boom.stop(now + 0.45);
+
+          // Finom pattogás (crackle)
+          const pops = 3 + Math.floor(Math.random() * 3);
+          for (let i = 0; i < pops; i++) {
+            const delay = 0.08 + Math.random() * 0.28;
+            const cr = audioCtx.createBufferSource();
+            cr.buffer = noiseBuffer;
+            const hp = audioCtx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 3400 + Math.random() * 1800;
+            const cg = audioCtx.createGain();
+            cg.gain.setValueAtTime(0.0001, now + delay);
+            cg.gain.exponentialRampToValueAtTime(volume * 0.35, now + delay + 0.006);
+            cg.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.05);
+            cr.connect(hp);
+            hp.connect(cg);
+            cg.connect(masterGain);
+            cr.start(now + delay);
+            cr.stop(now + delay + 0.06);
+          }
+        } catch {
+          // Hiba esetén kihagyjuk
+        }
+      }
+
+      // Vicces szilveszteri duda / papírtrombita a gombnyomásra
+      function playPartyHorn() {
+        if (!audioCtx || isMuted || !masterGain) return;
+        const now = audioCtx.currentTime;
+        try {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc2.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(370, now);
+          osc1.frequency.exponentialRampToValueAtTime(495, now + 0.14);
+          osc1.frequency.exponentialRampToValueAtTime(440, now + 0.34);
+
+          osc2.frequency.setValueAtTime(374, now);
+          osc2.frequency.exponentialRampToValueAtTime(502, now + 0.14);
+          osc2.frequency.exponentialRampToValueAtTime(446, now + 0.34);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(950, now);
+          filter.frequency.exponentialRampToValueAtTime(1650, now + 0.14);
+          filter.frequency.exponentialRampToValueAtTime(1100, now + 0.34);
+          filter.Q.value = 3.2;
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + 0.025);
+          gain.gain.setValueAtTime(0.05, now + 0.24);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(masterGain);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 0.42);
+          osc2.stop(now + 0.42);
+        } catch {
+          // Hiba esetén kihagyjuk
+        }
+      }
+
+      // Közkincs háttérdallam: Kék Duna keringő (J. Strauss II, †1899) nyitó motívum
+      const waltzNotes = [
+        { f: 261.63, d: 340 }, { f: 261.63, d: 340 }, { f: 329.63, d: 340 }, { f: 392.00, d: 680 },
+        { f: 392.00, d: 340 }, { f: 0, d: 340 },
+        { f: 523.25, d: 340 }, { f: 523.25, d: 340 }, { f: 0, d: 340 },
+        { f: 440.00, d: 340 }, { f: 440.00, d: 340 }, { f: 0, d: 680 },
+        { f: 293.66, d: 340 }, { f: 293.66, d: 340 }, { f: 349.23, d: 340 }, { f: 440.00, d: 680 },
+        { f: 440.00, d: 340 }, { f: 0, d: 340 },
+        { f: 493.88, d: 340 }, { f: 493.88, d: 340 }, { f: 0, d: 340 },
+        { f: 392.00, d: 340 }, { f: 392.00, d: 340 }, { f: 0, d: 900 }
+      ];
+      let waltzIdx = 0;
+
+      function playWaltzStep() {
+        if (isMuted || !audioCtx || !masterGain) return;
+        const note = waltzNotes[waltzIdx];
+        waltzIdx = (waltzIdx + 1) % waltzNotes.length;
+
+        if (note.f > 0) {
+          try {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(note.f, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.022, now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.7);
+          } catch {
+            // Hiba esetén kihagyjuk
+          }
+        }
+        waltzTimer = setTimeout(playWaltzStep, note.d);
+      }
+
+      // =====================================================================
+      // 3. Könnyű tűzijáték-motor (DPR <= 1.5, max ~240 részecske, 0 shadowBlur)
+      // =====================================================================
+      const canvas = document.getElementById('fwCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const MAX_ROCKETS = 5;
+      const MAX_PARTICLES = prefersReducedMotion ? 80 : 240;
+
+      const palettes = [
+        ['#f3cc73', '#fff4d6', '#d8a246'], // pezsgőarany
+        ['#e6b3a1', '#ffe0d4', '#f3cc73'], // rózsaarany
+        ['#ff9478', '#ffd0c0', '#fff4d6'], // meleg korall
+        ['#7ce2dd', '#cdfaf7', '#ffffff'], // türkiz-ezüst
+        ['#e5e9f5', '#fff4d6', '#f3cc73']  // ezüst-arany
+      ];
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let rockets = [];
+      let particles = [];
+      let stars = [];
+      let rafId = null;
+      let autoLaunchTimer = 0;
+      let lastTapLaunch = 0;
+      let isPaused = false;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(54, Math.floor((width * height) / 18000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height * 0.68,
+          s: Math.random() < 0.72 ? 1 : 2,
+          a: 0.25 + Math.random() * 0.5
+        }));
+
+        ctx.fillStyle = '#07050c';
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Rakéták közvetlenül a város-sziluett mögül indulnak
+      function launchRocket(targetX, targetY) {
+        if (rockets.length >= MAX_ROCKETS) return;
+        const startX = targetX !== undefined
+          ? targetX + (Math.random() - 0.5) * 34
+          : width * (0.16 + Math.random() * 0.68);
+        const destX = targetX !== undefined ? targetX : startX + (Math.random() - 0.5) * 56;
+        const destY = targetY !== undefined
+          ? Math.max(height * 0.08, Math.min(targetY, height * 0.54))
+          : height * (0.1 + Math.random() * 0.34);
+
+        const palette = palettes[Math.floor(Math.random() * palettes.length)];
+        const duration = 32 + Math.random() * 14;
+        const startY = height * 0.84;
+
+        if (Math.random() < 0.28) {
+          playWhistle();
+        }
+
+        rockets.push({
+          x: startX,
+          y: startY,
+          vx: (destX - startX) / duration,
+          vy: (destY - startY) / duration,
+          targetY: destY,
+          color: palette[0],
+          palette,
+          pattern: Math.floor(Math.random() * 3)
+        });
+      }
+
+      function explode(x, y, palette, pattern) {
+        const room = MAX_PARTICLES - particles.length;
+        if (room <= 8) return;
+        playFireworkBoom(0.055);
+        if (Math.random() < 0.14) {
+          playChampagnePop(0.07);
+        }
+
+        if (pattern === 1) {
+          // Kettős gyűrű
+          const outer = Math.min(room, 28);
+          const inner = Math.min(room - outer, 14);
+          for (let i = 0; i < outer; i++) {
+            const ang = (Math.PI * 2 * i) / outer;
+            const spd = 2.6 + Math.random() * 0.45;
+            particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              g: 0.032,
+              drag: 0.97,
+              life: 1,
+              decay: 0.016 + Math.random() * 0.008,
+              size: 2.1,
+              color: palette[0]
+            });
+          }
+          for (let i = 0; i < inner; i++) {
+            const ang = (Math.PI * 2 * i) / inner;
+            const spd = 1.35 + Math.random() * 0.3;
+            particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              g: 0.025,
+              drag: 0.97,
+              life: 1,
+              decay: 0.018 + Math.random() * 0.008,
+              size: 1.9,
+              color: palette[1]
+            });
+          }
+        } else if (pattern === 2) {
+          // Arany eső
+          const count = Math.min(room, 34);
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 1.1 + Math.random() * 2.2;
+            particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 0.5,
+              g: 0.055,
+              drag: 0.96,
+              life: 1,
+              decay: 0.011 + Math.random() * 0.007,
+              size: 2,
+              color: i % 3 === 0 ? '#fff4d6' : '#f3cc73'
+            });
+          }
+        } else {
+          // Klasszikus krizantém
+          const count = Math.min(room, 36);
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 1.1 + Math.random() * 3.0;
+            particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              g: 0.036,
+              drag: 0.968,
+              life: 1,
+              decay: 0.015 + Math.random() * 0.01,
+              size: 1.8 + Math.random() * 1.1,
+              color: palette[i % palette.length]
+            });
+          }
+        }
+      }
+
+      function step() {
+        if (isPaused) {
+          rafId = null;
+          return;
+        }
+
+        // Könnyű elhalványító csóva
+        ctx.fillStyle = 'rgba(8, 5, 14, 0.24)';
+        ctx.fillRect(0, 0, width, height);
+
+        // Háttércsillagok
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          ctx.fillStyle = `rgba(255, 244, 214, ${st.a})`;
+          ctx.fillRect(st.x, st.y, st.s, st.s);
+        }
+
+        // Automatikus indítás
+        autoLaunchTimer += 1;
+        const interval = prefersReducedMotion ? 115 : 50;
+        if (autoLaunchTimer >= interval) {
+          autoLaunchTimer = 0;
+          launchRocket();
+        }
+
+        // Rakéták
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          ctx.fillStyle = r.color;
+          ctx.fillRect(r.x - 1, r.y - 2, 2.2, 4.5);
+
+          if (r.y <= r.targetY) {
+            explode(r.x, r.y, r.palette, r.pattern);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Részecskék
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.vy += p.g;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        rafId = requestAnimationFrame(step);
+      }
+
+      function startLoop() {
+        if (!rafId && !isPaused) {
+          rafId = requestAnimationFrame(step);
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          isPaused = true;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        } else {
+          isPaused = false;
+          startLoop();
+        }
+      });
+
+      resize();
+      // Rögtön egy látványos nyitó sortűz
+      launchRocket(width * 0.24, height * 0.26);
+      setTimeout(() => launchRocket(width * 0.78, height * 0.22), 240);
+      setTimeout(() => launchRocket(width * 0.52, height * 0.16), 520);
+      startLoop();
+      window.addEventListener('resize', resize);
+
+      // =====================================================================
+      // 4. Interakciók: égbolt-koppintás, Másik üzenet gomb, Hang gomb
+      // =====================================================================
+      // 4. Interakciók: égbolt-koppintás, vicces gomb, Hang gomb
+      // =====================================================================
+      canvas.addEventListener('pointerdown', (e) => {
+        const now = Date.now();
+        if (now - lastTapLaunch < 220) return;
+        lastTapLaunch = now;
+        launchRocket(e.clientX, e.clientY);
+      });
+
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showWish(false);
+        nextBtnLabel.textContent = nextButtonLabel();
+        playPartyHorn();
+        launchRocket(width * 0.28, height * 0.26);
+        setTimeout(() => launchRocket(width * 0.74, height * 0.2), 180);
+      });
+
+      const audioToggle = document.getElementById('audioToggle');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+
+      audioToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ensureAudio();
+        isMuted = !isMuted;
+        iconSoundOn.style.display = isMuted ? 'none' : 'block';
+        iconSoundOff.style.display = isMuted ? 'block' : 'none';
+        audioToggle.setAttribute('aria-pressed', String(!isMuted));
+        audioToggle.setAttribute('aria-label', isMuted ? 'Hang bekapcsolása' : 'Hang kikapcsolása');
+
+        if (isMuted) {
+          clearScheduledAudio();
+        } else {
+          // Éjféli harangjáték -> pezsgődurranás -> Kék Duna keringő
+          playBellToll(220, 0.085);
+          scheduleTimeout(() => playBellToll(220, 0.07), 950);
+          scheduleTimeout(() => playChampagnePop(0.14), 1450);
+          waltzIdx = 0;
+          scheduleTimeout(playWaltzStep, 2100);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
